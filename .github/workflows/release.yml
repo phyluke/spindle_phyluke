@@ -1,0 +1,142 @@
+name: Release
+
+on:
+  push:
+    branches:
+      - master
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Test and release
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.44.1'
+          channel: stable
+          cache: true
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Analyze
+        run: flutter analyze
+
+      - name: Test
+        run: flutter test
+
+      - name: Build local shell native binaries
+        run: |
+          docker_args=(--rm)
+          if [[ -n "${ACT:-}" ]]; then
+            act_container="$(docker ps --format '{{.ID}} {{.Names}}' | awk '/act-Release-Test-and-release/ { print $1; exit }')"
+            if [[ -z "$act_container" ]]; then
+              echo "Could not find the running act job container." >&2
+              exit 1
+            fi
+            docker_args+=(--volumes-from "$act_container" -w "$PWD")
+          else
+            docker_args+=(-v "$PWD:/workspace" -w /workspace)
+          fi
+          docker run "${docker_args[@]}" debian:trixie \
+            bash -lc '
+              set -euo pipefail
+              apt-get update
+              DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends autoconf autogen automake autopoint bison build-essential curl file flex g++ g++-multilib gawk gettext gnupg gperf git intltool jq libfl-dev libglib2.0-dev libltdl-dev libtool-bin lrzip lzip lz4 lzop m4 openjdk-21-jdk-headless patch patchelf pkg-config python-is-python3 python3-pip python3-setuptools python3-venv python-wheel-common rsync scons sudo tar unzip wget xz-utils zip zstd
+              git config --global --add safe.directory "$(pwd)"
+              git config --global --add safe.directory "$(pwd)/build/local-shell-native/termux-packages"
+              SPINDLE_KEEP_LOCAL_SHELL_BUILD_ARTIFACTS=1 TERMUX_JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64 TERMUX_QUIET_BUILD=true tools/build-local-shell-binaries.sh
+              chown -R '"$(id -u):$(id -g)"' android/app/src/main/jniLibs build/local-shell-native third_party/source-offer/bundled-binaries.sha256 || true
+            '
+          android_sdk="$PWD/build/local-shell-native/android-sdk-9123335"
+          android_ndk="$PWD/build/local-shell-native/android-ndk-r29"
+          test -d "$android_sdk"
+          test -d "$android_ndk"
+          if [[ -n "${GITHUB_ENV:-}" ]]; then
+            {
+              echo "ANDROID_HOME=$android_sdk"
+              echo "ANDROID_SDK_ROOT=$android_sdk"
+              echo "ANDROID_NDK_HOME=$android_ndk"
+              echo "ANDROID_NDK_ROOT=$android_ndk"
+              echo "NDK=$android_ndk"
+            } >> "$GITHUB_ENV"
+          fi
+          if [[ -n "${GITHUB_PATH:-}" ]]; then
+            {
+              echo "$android_sdk/platform-tools"
+              echo "$android_sdk/cmdline-tools/bin"
+            } >> "$GITHUB_PATH"
+          fi
+
+      - name: Configure Android signing
+        shell: bash
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          ANDROID_STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+        run: |
+          if [[ -z "${ANDROID_KEYSTORE_BASE64}" ]]; then
+            if [[ -n "${ACT:-}" ]]; then
+              echo "ANDROID_KEYSTORE_BASE64 is not set; local act run will build unsigned APKs."
+              exit 0
+            fi
+            echo "::error::ANDROID_KEYSTORE_BASE64 must be set for signed release APKs."
+            exit 1
+          fi
+
+          required=(
+            ANDROID_KEY_ALIAS
+            ANDROID_KEY_PASSWORD
+            ANDROID_STORE_PASSWORD
+          )
+          for name in "${required[@]}"; do
+            if [[ -z "${!name}" ]]; then
+              echo "::error::${name} must be set when ANDROID_KEYSTORE_BASE64 is set."
+              exit 1
+            fi
+          done
+
+          printf '%s' "${ANDROID_KEYSTORE_BASE64}" | base64 --decode > android/app/upload-keystore.jks
+          {
+            echo "storeFile=upload-keystore.jks"
+            echo "storePassword=${ANDROID_STORE_PASSWORD}"
+            echo "keyPassword=${ANDROID_KEY_PASSWORD}"
+            echo "keyAlias=${ANDROID_KEY_ALIAS}"
+          } > android/key.properties
+
+      - name: Build Android APKs
+        run: flutter build apk --release --flavor full --split-per-abi
+
+      - name: Build universal Android APK
+        run: |
+          flutter build apk --release --flavor full
+          mv build/app/outputs/flutter-apk/app-release.apk build/app/outputs/flutter-apk/app-release_universal.apk
+
+      - name: Upload Android APKs
+        uses: actions/upload-artifact@v7
+        with:
+          name: spindle-release-apks
+          path: |
+            build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk
+            build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
+            build/app/outputs/flutter-apk/app-x86_64-release.apk
+            build/app/outputs/flutter-apk/app-release_universal.apk
+          if-no-files-found: error

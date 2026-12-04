@@ -1,0 +1,64 @@
+name: spindle
+description: "A mobile terminal workspace for SSH, Mosh, SFTP, and local shells."
+publish_to: 'none'
+version: 4.2.1-stable
+
+environment:
+  sdk: ^3.12.0
+  flutter: ">=3.44.1"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  connectivity_plus: ^6.1.0
+  cbor: ^6.3.7
+  crypto: ^3.0.7
+  cupertino_icons: ^1.0.8
+  dartssh2:
+    path: ../spindle-dartssh2
+  spindle_vt:
+    path: ../spindle_term
+  dart_mosh: ^0.0.4
+  flutter_pty: ^0.4.2
+  ffi: ^2.2.0
+  http: ^1.2.2
+  path: ^1.9.0
+  path_provider: ^2.1.4
+  flutter_secure_storage: ^10.3.1
+  local_auth: ^3.0.1
+  pinenacl: ^0.6.0
+  uuid: ^4.5.3
+  wakelock_plus: ^1.2.10
+  file_picker: ^11.0.2
+  fido2: ^1.1.0
+  flutter_nfc_kit: ^3.6.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+  flutter_lints: ^6.0.0
+  flutter_launcher_icons: ^0.14.4
+
+flutter_launcher_icons:
+  android: "ic_launcher"
+  ios: true
+  remove_alpha_ios: true
+  image_path: "assets/icon/spindle_logo_improved.png"
+  min_sdk_android: 21
+  adaptive_icon_background: "#000000"
+  adaptive_icon_foreground: "assets/icon/spindle_logo_improved.png"
+  adaptive_icon_monochrome: "assets/icon/spindle_logo_improved.png"
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/icon/spindle_icon.png
+    - assets/icon/spindle_lock_logo.png
+    - third_party/licenses/
+    - third_party/notices/
+  fonts:
+    - family: AtkynsonMonoNerdFontMono
+      fonts:
+        - asset: assets/fonts/AtkynsonMonoNerdFontMono-Regular.otf
