@@ -3,11 +3,11 @@ name: Release
 on:
   push:
     branches:
-      - master
+      - main
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   release:
@@ -122,21 +122,55 @@ jobs:
             echo "keyAlias=${ANDROID_KEY_ALIAS}"
           } > android/key.properties
 
-      - name: Build Android APKs
-        run: flutter build apk --release --flavor full --split-per-abi
-
-      - name: Build universal Android APK
+      - name: Build and stage split APKs
+        shell: bash
         run: |
-          flutter build apk --release --flavor full
-          mv build/app/outputs/flutter-apk/app-release.apk build/app/outputs/flutter-apk/app-release_universal.apk
+          set -euo pipefail
+          APK_DIR="build/app/outputs/flutter-apk"
+          STAGE="build/github-apks"
+
+          for flavor in full play; do
+            rm -f "$APK_DIR"/*.apk
+            mkdir -p "$APK_DIR" "$STAGE/$flavor"
+
+            flutter build apk --release --flavor "$flavor" --split-per-abi
+
+            for abi in armeabi-v7a arm64-v8a x86_64; do
+              apk="$(find "$APK_DIR" -maxdepth 1 -type f -name "*${abi}*release.apk" -print -quit)"
+              if [[ -z "$apk" ]]; then
+                echo "::error::Missing $flavor split APK for $abi"
+                exit 1
+              fi
+              cp "$apk" "$STAGE/$flavor/spindle-${flavor}-${abi}-release.apk"
+            done
+          done
+
+      - name: Build and stage universal APKs
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK_DIR="build/app/outputs/flutter-apk"
+          STAGE="build/github-apks"
+
+          for flavor in full play; do
+            rm -f "$APK_DIR"/*.apk
+            mkdir -p "$APK_DIR" "$STAGE/$flavor"
+
+            flutter build apk --release --flavor "$flavor"
+
+            apk="$(find "$APK_DIR" -maxdepth 1 -type f -name '*.apk' -print -quit)"
+            if [[ -z "$apk" ]]; then
+              echo "::error::Missing $flavor universal APK"
+              exit 1
+            fi
+
+            cp "$apk" "$STAGE/$flavor/spindle-${flavor}-universal-release.apk"
+          done
 
       - name: Upload Android APKs
         uses: actions/upload-artifact@v7
         with:
           name: spindle-release-apks
-          path: |
-            build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk
-            build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
-            build/app/outputs/flutter-apk/app-x86_64-release.apk
-            build/app/outputs/flutter-apk/app-release_universal.apk
+          path: build/github-apks/
           if-no-files-found: error
+          retention-days: 14

@@ -1,7 +1,7 @@
-name: spindle
+﻿name: spindle
 description: "A mobile terminal workspace for SSH, Mosh, SFTP, and local shells."
 publish_to: 'none'
-version: 4.2.1-stable
+version: 4.4.1-stable
 
 environment:
   sdk: ^3.12.0
