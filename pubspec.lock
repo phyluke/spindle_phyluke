@@ -164,9 +164,11 @@ packages:
   dartssh2:
     dependency: "direct main"
     description:
-      path: "../spindle-dartssh2"
-      relative: true
-    source: path
+      path: spindle-dartssh2
+      ref: main
+      resolved-ref: "47c02badd2805880eed269c09a9d3e819f8d0eb2"
+      url: "https://github.com/phyluke/spindle_dependencies.git"
+    source: git
     version: "2.18.0"
   dbus:
     dependency: transitive
@@ -703,9 +705,11 @@ packages:
   spindle_vt:
     dependency: "direct main"
     description:
-      path: "../spindle_term"
-      relative: true
-    source: path
+      path: spindle_term
+      ref: main
+      resolved-ref: "47c02badd2805880eed269c09a9d3e819f8d0eb2"
+      url: "https://github.com/phyluke/spindle_dependencies.git"
+    source: git
     version: "0.1.1"
   stack_trace:
     dependency: transitive

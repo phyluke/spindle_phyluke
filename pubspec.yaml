@@ -1,4 +1,4 @@
-﻿name: spindle
+name: spindle
 description: "A mobile terminal workspace for SSH, Mosh, SFTP, and local shells."
 publish_to: 'none'
 version: 4.4.1-stable
@@ -16,9 +16,15 @@ dependencies:
   crypto: ^3.0.7
   cupertino_icons: ^1.0.8
   dartssh2:
-    path: ../spindle-dartssh2
+    git:
+      url: https://github.com/phyluke/spindle_dependencies.git
+      path: spindle-dartssh2
+      ref: main
   spindle_vt:
-    path: ../spindle_term
+    git:
+      url: https://github.com/phyluke/spindle_dependencies.git
+      path: spindle_term
+      ref: main
   dart_mosh: ^0.0.4
   flutter_pty: ^0.4.2
   ffi: ^2.2.0
