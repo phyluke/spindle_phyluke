@@ -26,4 +26,8 @@ Spindle supports SSH key authentication, hardware security keys, and secure stor
 
 Spindle is built with Flutter and uses native Android components where required for device-level functionality.
 
+## Download
+
+[Spindle-v4.4.1-stable]([url](https://github.com/phyluke/spindle_phyluke/releases/tag/v4.4.1-stable))
+
 
