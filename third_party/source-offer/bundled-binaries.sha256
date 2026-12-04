@@ -3,7 +3,7 @@ d6505f6370b2b8ae8c3ae6080d4a0bb76ff9b938aef6f54dbd5e4847ab1fde69  android/app/sr
 22de4f5b9fdfd6c2681f91fe5a2629cc01ac965fb20850085228999413734d68  android/app/src/main/jniLibs/arm64-v8a/libandroid-selinux.so
 84475798e07c8174dbbfaec70a827fdb02f19ffa69a589380c13e7507fd0e731  android/app/src/main/jniLibs/arm64-v8a/libandroid-shmem.so
 07ef198ea79d0e4e7b5a120fe139aebab31b3ceed989b4aec3873f84de102ded  android/app/src/main/jniLibs/arm64-v8a/libattr.so
-31801e4a40efce32e462dac562cca503ea2d2e2e2e2a728d454c7cb362e9c193  android/app/src/main/jniLibs/arm64-v8a/libbusybox.so
+a828b133930596c4e4a25fa04f4bf0f306729b05fd5e45360ddec20d46fa4ce5  android/app/src/main/jniLibs/arm64-v8a/libbusybox.so
 1352e85ba3d4217d764ae9f5511d896814a15380b0f8e50b1a081e33868a6890  android/app/src/main/jniLibs/arm64-v8a/libbusyboxbin.so
 4f0a884d533539c724b5a23e3e6a4ec8035c5c4051ad082632a0a0da015e57ff  android/app/src/main/jniLibs/arm64-v8a/libcharset.so
 0ec99d0a3a4877631511c8f50df0552c576a1815f8eb17ec243af683e5aa6114  android/app/src/main/jniLibs/arm64-v8a/libiconv.so
@@ -12,5 +12,5 @@ a9511ce2b4012c17225d1e883bb264fb1a3233af43562d400bd2db53e8ac13bd  android/app/sr
 3603dbff0c800486f9a78b943a752f16fbf38ce6efb9548e2a68875708e38cf2  android/app/src/main/jniLibs/arm64-v8a/libproot.so
 44ef39c1e1a18c09f6e4c4b5d6f8bba82d30596598bd155ec162d05c5122ff04  android/app/src/main/jniLibs/arm64-v8a/libproot_loader.so
 4e24c815ff14c14936a06c5207cf35a95dbbc0c5dbbe5bf8e83bee0af299655e  android/app/src/main/jniLibs/arm64-v8a/libtalloc.so
-420b77ee6e64331c6e6f781109e8b126ea650b67582d56a03bb69ecba2067cba  android/app/src/main/jniLibs/arm64-v8a/libtarbin.so
+cd33c47300a87e405a7621b2dc081903c725433fdb89d08d723755862f294be7  android/app/src/main/jniLibs/arm64-v8a/libtarbin.so
 caa29fc6950abb0a01dbb17c5701dda30a12feee10ce3580c491964e686f596f  android/app/src/main/jniLibs/arm64-v8a/libxzbin.so
