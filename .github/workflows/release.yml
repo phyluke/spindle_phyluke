@@ -37,7 +37,7 @@ jobs:
         env:
           DEPENDENCY_REPO_TOKEN: ${{ secrets.DEPENDENCY_REPO_TOKEN }}
         run: |
-          git config --local url."https://x-access-token:${DEPENDENCY_REPO_TOKEN}@github.com/".insteadOf "https://github.com/"
+          git config --global url."https://x-access-token:${DEPENDENCY_REPO_TOKEN}@github.com/".insteadOf "https://github.com/"
 
       - name: Install dependencies
         run: flutter pub get
