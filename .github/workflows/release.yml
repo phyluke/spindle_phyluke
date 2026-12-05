@@ -135,7 +135,7 @@ jobs:
           APK_DIR="build/app/outputs/flutter-apk"
           STAGE="build/github-apks"
 
-          for flavor in full play; do
+          for flavor in full; do
             rm -f "$APK_DIR"/*.apk
             mkdir -p "$APK_DIR" "$STAGE/$flavor"
 
@@ -158,7 +158,7 @@ jobs:
           APK_DIR="build/app/outputs/flutter-apk"
           STAGE="build/github-apks"
 
-          for flavor in full play; do
+          for flavor in full; do
             rm -f "$APK_DIR"/*.apk
             mkdir -p "$APK_DIR" "$STAGE/$flavor"
 

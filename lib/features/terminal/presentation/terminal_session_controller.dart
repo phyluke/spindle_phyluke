@@ -269,6 +269,14 @@ class TerminalSessionController extends ChangeNotifier {
     }
   }
 
+  void clearTerminalOutput() {
+    terminal.buffer.clear();
+    terminal.buffer.setCursor(0, 0);
+    _predictiveEcho.reset();
+    terminal.write('\x1b[H');
+    _notifyTerminalPaint();
+  }
+
   void sendKey(TerminalKey key) {
     terminal.keyInput(key, ctrl: keyboard.ctrl, alt: keyboard.alt);
     keyboard.clearModifiers();

@@ -203,6 +203,7 @@ class _TerminalPageState extends State<TerminalPage> {
                         onCopyOutput: () => _copyTerminalOutput(activeSession),
                         onPasteClipboard: () =>
                             _pasteTerminalClipboard(activeSession),
+                        onClearOutput: activeSession.clearTerminalOutput,
                         onReconnect: () async {
                           await activeSession.disconnect();
                           await activeSession.connect();

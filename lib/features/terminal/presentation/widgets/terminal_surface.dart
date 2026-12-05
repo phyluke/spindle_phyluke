@@ -198,30 +198,49 @@ class _TerminalSurfaceState extends State<TerminalSurface> {
               listenable: widget.session.terminalPaintListenable,
               builder: (context, _) {
                 final overlays = widget.session.overlays;
-                return Transform.scale(
-                  alignment: Alignment.topLeft,
-                  scale: _terminalZoomScale *
-                      (_pinchActive ? _pinchPreviewScale : 1),
-                  child: TerminalView(
-                    widget.session.terminal,
-                    controller: _terminalController,
-                    focusNode: widget.focusNode,
-                    autofocus: widget.focusNode != null,
-                    deleteDetection: true,
-                    keyboardType: TextInputType.visiblePassword,
-                    theme: widget.palette.terminalThemeFor(widget.brightness),
-                    overlays: overlays,
-                    textStyle: TerminalStyle(
-                      fontFamily: widget.fontFamily,
-                      fontSize: widget.fontSize,
-                    ),
-                    padding: const EdgeInsets.fromLTRB(0, 6, 0, 4),
-                    cursorType: overlays.isEmpty
-                        ? TerminalCursorType.block
-                        : TerminalCursorType.verticalBar,
-                    alwaysShowCursor: true,
-                    simulateScroll: !widget.tmuxScrollMode,
-                  ),
+                return LayoutBuilder(
+                  builder: (context, constraints) {
+                    final layoutScale = _terminalZoomScale;
+                    final terminal = TerminalView(
+                      widget.session.terminal,
+                      controller: _terminalController,
+                      focusNode: widget.focusNode,
+                      autofocus: widget.focusNode != null,
+                      deleteDetection: true,
+                      keyboardType: TextInputType.visiblePassword,
+                      theme: widget.palette.terminalThemeFor(
+                        widget.brightness,
+                      ),
+                      overlays: overlays,
+                      textStyle: TerminalStyle(
+                        fontFamily: widget.fontFamily,
+                        fontSize: widget.fontSize,
+                      ),
+                      padding: const EdgeInsets.fromLTRB(0, 6, 0, 4),
+                      cursorType: overlays.isEmpty
+                          ? TerminalCursorType.block
+                          : TerminalCursorType.verticalBar,
+                      alwaysShowCursor: true,
+                      simulateScroll: !widget.tmuxScrollMode,
+                    );
+                    return Transform.scale(
+                      alignment: Alignment.topLeft,
+                      scale: _terminalZoomScale *
+                          (_pinchActive ? _pinchPreviewScale : 1),
+                      child: OverflowBox(
+                        alignment: Alignment.topLeft,
+                        minWidth: constraints.maxWidth / layoutScale,
+                        maxWidth: constraints.maxWidth / layoutScale,
+                        minHeight: constraints.maxHeight / layoutScale,
+                        maxHeight: constraints.maxHeight / layoutScale,
+                        child: SizedBox(
+                          width: constraints.maxWidth / layoutScale,
+                          height: constraints.maxHeight / layoutScale,
+                          child: terminal,
+                        ),
+                      ),
+                    );
+                  },
                 );
               },
             ),
