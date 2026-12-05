@@ -8,6 +8,8 @@ import 'package:spindle/core/presentation/system_navigation_insets.dart';
 import 'package:spindle/core/theme/app_theme.dart';
 import 'package:spindle/core/theme/theme_controller.dart';
 import 'package:spindle/core/theme/theme_preferences_repository.dart';
+import 'package:spindle/features/adb/data/adb_terminal_repository.dart';
+import 'package:spindle/features/adb/data/spindle_adb_client.dart';
 import 'package:spindle/features/app_lock/data/local_app_authenticator.dart';
 import 'package:spindle/features/app_lock/presentation/app_lock_controller.dart';
 import 'package:spindle/features/app_lock/presentation/lock_page.dart';
@@ -52,12 +54,14 @@ void main() {
     promptCoordinator,
   );
   final localShellController = LocalShellController();
+  const adbClient = SpindleAdbClient();
   final terminalRepository = RoutingTerminalRepository(
     ssh: DartSshTerminalRepository(hostKeyVerifier),
     mosh: MoshTerminalRepository(hostKeyVerifier),
     local: LocalTerminalRepository(
       resolveLaunch: localShellController.requireLaunch,
     ),
+    adb: const AdbTerminalRepository(adbClient),
   );
   final workspaceController = TerminalWorkspaceController(
     terminalRepository,

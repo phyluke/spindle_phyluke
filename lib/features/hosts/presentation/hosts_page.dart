@@ -609,6 +609,11 @@ class _HostsPageState extends State<HostsPage> {
   }
 
   Future<void> _openAdbOrScrcpySession(SavedHost host) async {
+    if (host.protocol == MachineProtocol.adb) {
+      widget.workspaceController.open(host);
+      await _openTerminalWorkspace();
+      return;
+    }
     await Navigator.of(context).push<void>(
       MaterialPageRoute<void>(
         builder: (_) =>

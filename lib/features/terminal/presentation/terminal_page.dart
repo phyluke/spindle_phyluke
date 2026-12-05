@@ -7,6 +7,7 @@ import 'package:spindle/core/presentation/system_navigation_insets.dart';
 import 'package:spindle/core/theme/app_palette.dart';
 import 'package:spindle/core/theme/terminal_appearance.dart';
 import 'package:spindle/core/theme/theme_controller.dart';
+import 'package:spindle/features/hosts/domain/saved_host.dart';
 import 'package:spindle/features/terminal/domain/security_key_interaction.dart';
 import 'package:spindle/features/terminal/domain/ssh_password_interaction.dart';
 import 'package:spindle/features/terminal/presentation/security_key_picker_dialog.dart';
@@ -15,6 +16,7 @@ import 'package:spindle/features/terminal/presentation/ssh_password_dialog.dart'
 import 'package:spindle/features/terminal/presentation/terminal_keyboard_bar.dart';
 import 'package:spindle/features/terminal/presentation/terminal_session_controller.dart';
 import 'package:spindle/features/terminal/presentation/terminal_workspace_controller.dart';
+import 'package:spindle/features/terminal/presentation/widgets/adb_quick_command_bar.dart';
 import 'package:spindle/features/terminal/presentation/widgets/empty_terminal_state.dart';
 import 'package:spindle/features/terminal/presentation/widgets/session_tabs.dart';
 import 'package:spindle/features/terminal/presentation/widgets/terminal_header.dart';
@@ -142,6 +144,16 @@ class _TerminalPageState extends State<TerminalPage> {
     }
   }
 
+  Future<void> _pasteTerminalClipboard(
+    TerminalSessionController session,
+  ) async {
+    final data = await Clipboard.getData(Clipboard.kTextPlain);
+    final text = data?.text;
+    if (!mounted || text == null || text.isEmpty) return;
+    session.paste(text);
+    _focusNode.requestFocus();
+  }
+
   void _setSystemUiFullscreen(bool fullscreen) {
     SystemChrome.setEnabledSystemUIMode(
       fullscreen ? SystemUiMode.immersiveSticky : SystemUiMode.edgeToEdge,
@@ -189,6 +201,8 @@ class _TerminalPageState extends State<TerminalPage> {
                         brightness: brightness,
                         onBack: () => Navigator.of(context).pop(),
                         onCopyOutput: () => _copyTerminalOutput(activeSession),
+                        onPasteClipboard: () =>
+                            _pasteTerminalClipboard(activeSession),
                         onReconnect: () async {
                           await activeSession.disconnect();
                           await activeSession.connect();
@@ -203,6 +217,9 @@ class _TerminalPageState extends State<TerminalPage> {
                         onChanged: _focusNode.requestFocus,
                       ),
                     ],
+                    if (!_fullscreen &&
+                        activeSession.host.protocol == MachineProtocol.adb)
+                      AdbQuickCommandBar(session: activeSession),
                     Expanded(
                       child: Container(
                         color: palette.terminalBackgroundFor(brightness),
@@ -223,13 +240,6 @@ class _TerminalPageState extends State<TerminalPage> {
                                     .fontFamily,
                                 fontSize:
                                     widget.themeController.terminalFontSize,
-                                onFontSizeChanged: (fontSize) {
-                                  unawaited(
-                                    widget.themeController.setTerminalFontSize(
-                                      fontSize,
-                                    ),
-                                  );
-                                },
                                 predictiveEchoEnabled:
                                     session.host.predictiveEchoEnabled,
                                 terminalMouseInput:

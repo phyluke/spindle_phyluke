@@ -10,6 +10,7 @@ class TerminalHeader extends StatelessWidget {
     required this.onBack,
     required this.onReconnect,
     required this.onCopyOutput,
+    required this.onPasteClipboard,
     super.key,
   });
 
@@ -19,6 +20,7 @@ class TerminalHeader extends StatelessWidget {
   final VoidCallback onBack;
   final VoidCallback onReconnect;
   final VoidCallback onCopyOutput;
+  final VoidCallback onPasteClipboard;
 
   @override
   Widget build(BuildContext context) {
@@ -74,6 +76,19 @@ class TerminalHeader extends StatelessWidget {
             color: foreground,
             icon: const Icon(Icons.copy_rounded),
             onPressed: onCopyOutput,
+          ),
+          TextButton.icon(
+            onPressed: onPasteClipboard,
+            icon: Icon(Icons.content_paste_rounded, color: foreground, size: 18),
+            label: Text(
+              'Paste',
+              style: TextStyle(color: foreground, fontSize: 12),
+            ),
+            style: TextButton.styleFrom(
+              minimumSize: const Size(0, 40),
+              padding: const EdgeInsets.symmetric(horizontal: 6),
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            ),
           ),
           IconButton(
             tooltip: 'Reconnect',

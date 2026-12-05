@@ -197,7 +197,7 @@ void main() {
     expect(workspace.liveSessionCount, 0);
   });
 
-  testWidgets('pinch zoom changes the terminal appearance font size', (
+  testWidgets('pinch zoom scales terminal without resizing saved font', (
     tester,
   ) async {
     final themeController = ThemeController(InMemoryThemePreferences());
@@ -231,9 +231,22 @@ void main() {
     await tester.pump();
     await firstFinger.up();
     await secondFinger.up();
+    await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
 
-    expect(themeController.terminalFontSize, greaterThan(initialFontSize));
+    expect(themeController.terminalFontSize, initialFontSize);
+    final terminalTransforms = tester.widgetList<Transform>(
+      find.ancestor(
+        of: find.byType(TerminalView),
+        matching: find.byType(Transform),
+      ),
+    );
+    expect(
+      terminalTransforms.any(
+        (transform) => transform.transform.getMaxScaleOnAxis() > 1,
+      ),
+      isTrue,
+    );
   });
 
   test('terminal font size supports the wider zoom range', () async {

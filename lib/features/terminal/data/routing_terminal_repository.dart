@@ -7,11 +7,13 @@ class RoutingTerminalRepository implements SshTerminalRepository {
     required this.ssh,
     required this.mosh,
     required this.local,
+    required this.adb,
   });
 
   final SshTerminalRepository ssh;
   final SshTerminalRepository mosh;
   final SshTerminalRepository local;
+  final SshTerminalRepository adb;
 
   @override
   Future<SshTerminalSession> connect(
@@ -19,7 +21,9 @@ class RoutingTerminalRepository implements SshTerminalRepository {
     required int columns,
     required int rows,
   }) {
-    final repository = host.isLocal
+    final repository = host.protocol == MachineProtocol.adb
+        ? adb
+        : host.isLocal
         ? local
         : host.useMosh
         ? mosh

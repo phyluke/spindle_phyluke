@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:spindle/core/theme/app_palette.dart';
+import 'package:spindle/core/theme/terminal_appearance.dart';
 import 'package:spindle/features/terminal/presentation/terminal_session_controller.dart';
 import 'package:spindle_vt/spindle_vt.dart';
 
@@ -10,7 +11,6 @@ class TerminalSurface extends StatefulWidget {
     required this.brightness,
     required this.fontFamily,
     required this.fontSize,
-    required this.onFontSizeChanged,
     required this.predictiveEchoEnabled,
     required this.terminalMouseInput,
     required this.focusNode,
@@ -24,7 +24,6 @@ class TerminalSurface extends StatefulWidget {
   final Brightness brightness;
   final String fontFamily;
   final double fontSize;
-  final ValueChanged<double> onFontSizeChanged;
   final bool predictiveEchoEnabled;
   final bool terminalMouseInput;
   final FocusNode? focusNode;
@@ -39,6 +38,11 @@ class _TerminalSurfaceState extends State<TerminalSurface> {
   final _pinchPointers = <int, Offset>{};
   double? _pinchStartDistance;
   double? _pinchStartFontSize;
+  double _terminalZoomScale = 1;
+  double _pinchStartZoomScale = 1;
+  double _pinchPreviewScale = 1;
+  bool _pinchActive = false;
+  double? _pendingZoomScale;
   double _tmuxScrollDelta = 0;
   late final TerminalController _terminalController;
 
@@ -92,8 +96,14 @@ class _TerminalSurfaceState extends State<TerminalSurface> {
     }
     _pinchPointers[event.pointer] = event.localPosition;
     if (_pinchPointers.length == 2) {
-      _pinchStartDistance = _pinchDistance;
-      _pinchStartFontSize = widget.fontSize;
+      setState(() {
+        _pinchStartDistance = _pinchDistance;
+        _pinchStartFontSize = widget.fontSize;
+        _pinchStartZoomScale = _terminalZoomScale;
+        _pinchPreviewScale = 1;
+        _pinchActive = true;
+        _pendingZoomScale = _terminalZoomScale;
+      });
     }
   }
 
@@ -113,14 +123,34 @@ class _TerminalSurfaceState extends State<TerminalSurface> {
         startFontSize == null) {
       return;
     }
-    widget.onFontSizeChanged(startFontSize * (_pinchDistance / startDistance));
+    final nextScale =
+        normalizeTerminalFontSize(
+          startFontSize *
+              _pinchStartZoomScale *
+              (_pinchDistance / startDistance),
+        ) /
+        startFontSize;
+    setState(() {
+      _pendingZoomScale = nextScale;
+      _pinchPreviewScale = nextScale / _pinchStartZoomScale;
+    });
   }
 
   void _handlePointerEnd(PointerEvent event) {
     if (widget.tmuxScrollMode) {
       return;
     }
+    final wasPinching = _pinchActive && _pinchPointers.length >= 2;
     _pinchPointers.remove(event.pointer);
+    if (wasPinching) {
+      final finalZoomScale = _pendingZoomScale;
+      setState(() {
+        if (finalZoomScale != null) _terminalZoomScale = finalZoomScale;
+        _pinchActive = false;
+        _pinchPreviewScale = 1;
+        _pendingZoomScale = null;
+      });
+    }
     if (_pinchPointers.length < 2) {
       _pinchStartDistance = null;
       _pinchStartFontSize = null;
@@ -168,25 +198,30 @@ class _TerminalSurfaceState extends State<TerminalSurface> {
               listenable: widget.session.terminalPaintListenable,
               builder: (context, _) {
                 final overlays = widget.session.overlays;
-                return TerminalView(
-                  widget.session.terminal,
-                  controller: _terminalController,
-                  focusNode: widget.focusNode,
-                  autofocus: widget.focusNode != null,
-                  deleteDetection: true,
-                  keyboardType: TextInputType.visiblePassword,
-                  theme: widget.palette.terminalThemeFor(widget.brightness),
-                  overlays: overlays,
-                  textStyle: TerminalStyle(
-                    fontFamily: widget.fontFamily,
-                    fontSize: widget.fontSize,
+                return Transform.scale(
+                  alignment: Alignment.topLeft,
+                  scale: _terminalZoomScale *
+                      (_pinchActive ? _pinchPreviewScale : 1),
+                  child: TerminalView(
+                    widget.session.terminal,
+                    controller: _terminalController,
+                    focusNode: widget.focusNode,
+                    autofocus: widget.focusNode != null,
+                    deleteDetection: true,
+                    keyboardType: TextInputType.visiblePassword,
+                    theme: widget.palette.terminalThemeFor(widget.brightness),
+                    overlays: overlays,
+                    textStyle: TerminalStyle(
+                      fontFamily: widget.fontFamily,
+                      fontSize: widget.fontSize,
+                    ),
+                    padding: const EdgeInsets.fromLTRB(0, 6, 0, 4),
+                    cursorType: overlays.isEmpty
+                        ? TerminalCursorType.block
+                        : TerminalCursorType.verticalBar,
+                    alwaysShowCursor: true,
+                    simulateScroll: !widget.tmuxScrollMode,
                   ),
-                  padding: const EdgeInsets.fromLTRB(0, 6, 0, 4),
-                  cursorType: overlays.isEmpty
-                      ? TerminalCursorType.block
-                      : TerminalCursorType.verticalBar,
-                  alwaysShowCursor: true,
-                  simulateScroll: !widget.tmuxScrollMode,
                 );
               },
             ),
