@@ -235,18 +235,8 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
 
     expect(themeController.terminalFontSize, initialFontSize);
-    final terminalTransforms = tester.widgetList<Transform>(
-      find.ancestor(
-        of: find.byType(TerminalView),
-        matching: find.byType(Transform),
-      ),
-    );
-    expect(
-      terminalTransforms.any(
-        (transform) => transform.transform.getMaxScaleOnAxis() > 1,
-      ),
-      isTrue,
-    );
+    final terminalView = tester.widget<TerminalView>(find.byType(TerminalView));
+    expect(terminalView.textStyle.fontSize, greaterThan(initialFontSize));
   });
 
   test('terminal font size supports the wider zoom range', () async {

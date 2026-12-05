@@ -199,8 +199,6 @@ class _TerminalSurfaceState extends State<TerminalSurface> {
               builder: (context, _) {
                 final overlays = widget.session.overlays;
                 final layoutScale = _terminalZoomScale;
-                final textScale = layoutScale < 1 ? layoutScale : 1.0;
-                final visualScale = layoutScale > 1 ? layoutScale : 1.0;
                 final terminal = TerminalView(
                   widget.session.terminal,
                   controller: _terminalController,
@@ -212,7 +210,7 @@ class _TerminalSurfaceState extends State<TerminalSurface> {
                   overlays: overlays,
                   textStyle: TerminalStyle(
                     fontFamily: widget.fontFamily,
-                    fontSize: widget.fontSize * textScale,
+                    fontSize: widget.fontSize * layoutScale,
                   ),
                   padding: const EdgeInsets.fromLTRB(0, 6, 0, 4),
                   cursorType: overlays.isEmpty
@@ -223,7 +221,7 @@ class _TerminalSurfaceState extends State<TerminalSurface> {
                 );
                 return Transform.scale(
                   alignment: Alignment.topLeft,
-                  scale: _pinchActive ? _pinchPreviewScale : visualScale,
+                  scale: _pinchActive ? _pinchPreviewScale : 1.0,
                   child: terminal,
                 );
               },
