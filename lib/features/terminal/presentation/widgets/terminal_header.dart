@@ -77,18 +77,11 @@ class TerminalHeader extends StatelessWidget {
             icon: const Icon(Icons.copy_rounded),
             onPressed: onCopyOutput,
           ),
-          TextButton.icon(
+          IconButton(
+            tooltip: 'Paste clipboard into terminal',
+            color: foreground,
+            icon: const Icon(Icons.content_paste_rounded),
             onPressed: onPasteClipboard,
-            icon: Icon(Icons.content_paste_rounded, color: foreground, size: 18),
-            label: Text(
-              'Paste',
-              style: TextStyle(color: foreground, fontSize: 12),
-            ),
-            style: TextButton.styleFrom(
-              minimumSize: const Size(0, 40),
-              padding: const EdgeInsets.symmetric(horizontal: 6),
-              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-            ),
           ),
           IconButton(
             tooltip: 'Reconnect',
